@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Use First</title>
+<style>
+:root {
+  --paper: #f8f6ed; --white: #fffdf6; --ink: #252a1a; --muted: #555b49;
+  --green: #273e2b; --lime: #e3efa1; --line: #dadbc9; --radius: 20px;
+  color: var(--ink); background: #e7e9db;
+  font: 100%/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button:focus-visible, input:focus-visible { outline: 3px solid #536d2e; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.app {
+  width: min(100%, 480px); min-height: 100vh; min-height: 100dvh; margin: 0 auto;
+  background: var(--paper); padding: max(19px, env(safe-area-inset-top)) 21px max(20px, env(safe-area-inset-bottom));
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 15px; border-bottom: 1px solid var(--line); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 1.15rem; letter-spacing: -.035em; }
+.brand { display: flex; gap: 9px; align-items: center; }
+.mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--green); color: var(--lime); font-size: 1.25rem; line-height: 1; }
+.primary, .secondary, .filter, .small, .mark-used { border: 1px solid transparent; min-height: 44px; font-weight: 700; }
+.primary { border-radius: 13px; background: var(--green); color: #fffdf4; padding: 9px 15px; }
+.plus { font-size: 1.2em; vertical-align: -1px; margin-right: 4px; }
+main { padding-top: 19px; }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius);
+  padding: 20px; min-height: 209px; background: var(--lime); border: 1px solid #d4e389;
+}
+.hero::before, .hero::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; border: 1px solid #afc16e;
+  width: 200px; height: 132px; border-radius: 29px; transform: rotate(-29deg);
+  top: -42px; right: -119px;
+}
+.hero::after { top: -62px; right: -109px; }
+.kicker { color: #3c4828; font-size: .69rem; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; }
+.hero h2, .form-title { font-family: Georgia, serif; font-weight: 500; letter-spacing: -.055em; line-height: 1.04; overflow-wrap: anywhere; }
+.hero h2 { font-size: clamp(1.95rem, 8.3vw, 2.65rem); margin: 9px 0 10px; }
+.meta { color: var(--muted); font-size: .875rem; }
+.hero .meta { color: #3c4828; }
+.hero .primary { margin-top: 17px; }
+.section-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin: 24px 0 10px; }
+.section-head h2 { font-size: 1.28rem; letter-spacing: -.04em; }
+.filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border-radius: 14px; background: #ececdf; margin-bottom: 12px; }
+.filter { min-width: 0; border-radius: 11px; background: transparent; padding: 6px 4px; font-size: .875rem; }
+.filter[aria-pressed=true] { background: var(--white); border-color: var(--line); box-shadow: 0 1px 2px #222a1612; }
+ul { margin: 0; padding: 0; list-style: none; }
+.row { display: flex; align-items: center; gap: 12px; padding: 9px; margin-bottom: 7px; background: var(--white); border: 1px solid var(--line); border-radius: 15px; }
+.item-icon { flex: 0 0 39px; height: 39px; border-radius: 11px; display: grid; place-items: center; background: #e4edeb; font-weight: 700; font-size: 1.15rem; color: #31534e; }
+.item-icon.pantry { color: #61471d; background: #f5ead3; }
+.item-copy { flex: 1; min-width: 0; }
+.item-copy h3 { font-size: .94rem; overflow-wrap: anywhere; }
+.item-copy .meta { font-size: .77rem; }
+.mark-used { flex: 0 0 44px; border-radius: 11px; background: #eff0e3; font-size: 1.1rem; color: var(--green); }
+.empty { padding: 15px; background: var(--white); border: 1px dashed #b3b79d; border-radius: 12px; color: var(--muted); font-size: .9rem; }
+footer { padding: 10px 0 0; color: var(--muted); font-size: .76rem; }
+.demo { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.small { padding: 5px 7px; border-radius: 8px; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.notice { color: #832a23; padding: 8px 0; font-size: .875rem; }
+.toast { position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 4px 8px 4px 13px; background: var(--green); color: white; border-radius: 13px; box-shadow: 0 4px 16px #1a2b2440; font-size: .875rem; }
+.toast button { min-width: 62px; color: white; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+dialog { width: min(calc(100% - 28px), 440px); max-height: calc(100% - 32px); margin: auto; padding: 23px 19px max(20px, env(safe-area-inset-bottom)); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); box-shadow: 0 12px 50px #17241b30; overflow: auto; }
+dialog::backdrop { background: #15251d8a; }
+.form-title { font-size: 2.15rem; }
+.form-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 15px; }
+.close { border: 1px solid var(--line); border-radius: 12px; background: var(--white); min-width: 44px; min-height: 44px; font-size: 1.25rem; }
+label, legend { display: block; font-size: .86rem; font-weight: 700; }
+input[type=text], input[type=date] { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 48px; margin-top: 5px; border: 1px solid #a6ad98; border-radius: 11px; padding: 8px 10px; color: var(--ink); background: var(--white); font-size: 1rem; }
+fieldset { padding: 0; border: 0; margin: 13px 0; min-width: 0; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 5px; }
+.choice { display: flex; gap: 7px; align-items: center; min-height: 45px; padding: 7px; border: 1px solid #a6ad98; background: var(--white); border-radius: 11px; cursor: pointer; }
+.choice:has(:checked) { background: var(--lime); border-color: #829449; }
+input[type=radio] { accent-color: var(--green); }
+.hint { color: var(--muted); margin-top: 5px; font-size: .77rem; }
+form .primary { width: 100%; margin-top: 16px; }
+@media (max-width: 355px) { .app { padding-inline: 13px; } .hero { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true">↗</span><h1>Use First</h1></div>
+    <button id="add" class="primary"><span class="plus" aria-hidden="true">+</span> Add item</button>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="next-title">
+      <p class="kicker" id="hero-label">Use first</p>
+      <h2 id="next-title"></h2>
+      <p class="meta" id="next-meta"></p>
+      <button id="next-used" class="primary">Mark consumed</button>
+    </section>
+    <section aria-labelledby="queue-title">
+      <div class="section-head"><h2 id="queue-title">Your queue</h2><p class="meta" id="count"></p></div>
+      <div class="filters" aria-label="Filter by location" role="group">
+        <button class="filter" data-filter="All" aria-pressed="true">All</button>
+        <button class="filter" data-filter="Freezer" aria-pressed="false">Freezer</button>
+        <button class="filter" data-filter="Pantry" aria-pressed="false">Pantry</button>
+      </div>
+      <ul id="items"></ul>
+      <p id="empty" class="empty" hidden></p>
+    </section>
+    <footer>
+      <p>Sorted by your dates. Dates don’t tell you whether food is safe.</p>
+      <div class="demo" id="demo"><span>Includes fictional examples.</span><button id="clear-demo" class="small">Clear examples</button></div>
+      <p id="storage-notice" class="notice" role="alert" hidden></p>
+    </footer>
+  </main>
+  <div class="toast" id="toast" hidden><span id="toast-copy"></span><button class="small" id="undo">Undo</button></div>
+  <div class="sr-only" role="status" id="status"></div>
+</div>
+<dialog id="entry" aria-labelledby="form-title">
+  <form id="entry-form">
+    <div class="form-header">
+      <h2 class="form-title" id="form-title">Add an item</h2>
+      <button type="button" class="close" id="close" aria-label="Close add item">×</button>
+    </div>
+    <label for="item-name">Item name</label>
+    <input id="item-name" type="text" placeholder="e.g. Pea soup" maxlength="70" required autofocus>
+    <fieldset>
+      <legend>Stored in</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="location" value="Freezer" checked>Freezer</label>
+        <label class="choice"><input type="radio" name="location" value="Pantry">Pantry</label>
+      </div>
+    </fieldset>
+    <label for="item-date">Date to use by</label>
+    <input id="item-date" type="date" min="1900-01-01" max="9999-12-31" aria-describedby="date-hint" required>
+    <p class="hint" id="date-hint">Enter the date you want to sort this item by.</p>
+    <button type="submit" class="primary">Add to queue</button>
+  </form>
+</dialog>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const storageKey = 'axiom.use-first.queue.v1';
+const examples = [
+  { id: 'demo-soup', name: 'Roasted tomato soup', location: 'Freezer', date: '2026-12-12', demo: true },
+  { id: 'demo-oats', name: 'Rolled oats', location: 'Pantry', date: '2026-12-18', demo: true },
+  { id: 'demo-peas', name: 'Garden peas', location: 'Freezer', date: '2027-01-08', demo: true }
+];
+const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+let items = examples;
+let filter = 'All';
+let pendingUndo = null;
+let toastTimer;
+
+function storageWarning(message) {
+  byId('storage-notice').textContent = message;
+  byId('storage-notice').hidden = false;
+}
+
+try {
+  const saved = localStorage.getItem(storageKey);
+  if (saved !== null) items = JSON.parse(saved);
+} catch {
+  storageWarning('Saved items could not be opened. Changes may only last while this page is open.');
+}
+
+function save(next) {
+  items = next;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(items));
+    byId('storage-notice').hidden = true;
+  } catch {
+    storageWarning('This browser couldn’t save your changes. They may disappear on reload.');
+  }
+}
+
+function itemMeta(item) {
+  return item.location + ' · ' + dateFormat.format(new Date(item.date + 'T00:00:00Z'));
+}
+
+function visibleItems() {
+  return items
+    .filter(item => filter === 'All' || item.location === filter)
+    .sort((first, second) => first.date.localeCompare(second.date));
+}
+
+function render() {
+  const visible = visibleItems();
+  const next = visible[0];
+  const location = filter.toLowerCase();
+  byId('hero-label').textContent = filter === 'All' ? 'Use first' : 'Use first · ' + filter;
+  byId('next-title').textContent = next ? next.name
+    : filter === 'All' ? 'You’re all caught up' : 'No ' + location + ' items';
+  byId('next-meta').textContent = next ? itemMeta(next)
+    : filter === 'All' ? 'Add a freezer or pantry item to get started.'
+      : 'Choose All to see the full queue.';
+  byId('next-used').hidden = !next;
+  byId('demo').hidden = !items.some(item => item.demo);
+
+  byId('count').textContent = visible.length + (visible.length === 1 ? ' item' : ' items');
+  const empty = byId('empty');
+  empty.hidden = visible.length > 0;
+  empty.textContent = filter === 'All' ? 'Your queue is empty.' : 'No ' + filter.toLowerCase() + ' items in your queue.';
+  const list = byId('items');
+  list.replaceChildren();
+  for (const item of visible) {
+    const row = document.createElement('li');
+    row.className = 'row';
+    const icon = document.createElement('span');
+    icon.className = 'item-icon ' + item.location.toLowerCase();
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = item.location === 'Freezer' ? '❄' : '▤';
+    const copy = document.createElement('div');
+    copy.className = 'item-copy';
+    const title = document.createElement('h3');
+    title.textContent = item.name;
+    const meta = document.createElement('p');
+    meta.className = 'meta';
+    meta.textContent = itemMeta(item);
+    copy.append(title, meta);
+    const button = document.createElement('button');
+    button.className = 'mark-used';
+    button.type = 'button';
+    button.textContent = '✓';
+    button.setAttribute('aria-label', 'Mark ' + item.name + ' consumed');
+    button.addEventListener('click', () => consume(item));
+    row.append(icon, copy, button);
+    list.append(row);
+  }
+  for (const button of document.querySelectorAll('.filter')) {
+    button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+  }
+}
+
+function say(message) {
+  byId('status').textContent = message;
+}
+
+function dismissUndo() {
+  clearTimeout(toastTimer);
+  byId('toast').hidden = true;
+  pendingUndo = null;
+}
+
+function consume(item) {
+  const position = items.indexOf(item);
+  if (position < 0) return;
+  const focusWasInQueue = byId('items').contains(document.activeElement);
+  save(items.filter(entry => entry.id !== item.id));
+  render();
+  dismissUndo();
+  pendingUndo = { item, position };
+  const message = item.name + ' marked consumed.';
+  byId('toast-copy').textContent = message;
+  byId('toast').hidden = false;
+  if (focusWasInQueue || byId('next-used').hidden) {
+    (byId('next-used').hidden ? byId('add') : byId('next-used')).focus({ preventScroll: true });
+  }
+  say(message + ' Undo is available.');
+  toastTimer = setTimeout(() => {
+    if (document.activeElement !== byId('undo')) dismissUndo();
+  }, 12000);
+}
+
+byId('undo').addEventListener('click', () => {
+  if (!pendingUndo) return;
+  const { item, position } = pendingUndo;
+  const restored = [...items];
+  restored.splice(position, 0, item);
+  save(restored);
+  dismissUndo();
+  render();
+  (byId('next-used').hidden ? byId('add') : byId('next-used')).focus({ preventScroll: true });
+  say(item.name + ' restored.');
+});
+
+const dialog = byId('entry');
+const form = byId('entry-form');
+const nameInput = byId('item-name');
+byId('add').addEventListener('click', () => {
+  form.reset();
+  nameInput.setCustomValidity('');
+  form.elements.location.value = filter === 'Pantry' ? 'Pantry' : 'Freezer';
+  dialog.showModal();
+});
+byId('close').addEventListener('click', () => dialog.close());
+nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = nameInput.value.trim();
+  if (!name) {
+    nameInput.setCustomValidity('Enter an item name.');
+    nameInput.reportValidity();
+    return;
+  }
+  const location = form.elements.location.value;
+  const date = byId('item-date').value;
+  const id = crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random();
+  save([...items, { id, name, location, date }]);
+  if (filter !== location) filter = 'All';
+  dialog.close();
+  render();
+  say(name + ' added to your queue.');
+});
+
+for (const button of document.querySelectorAll('.filter')) {
+  button.addEventListener('click', () => {
+    filter = button.dataset.filter;
+    render();
+    say(byId('count').textContent + ' shown.');
+  });
+}
+
+byId('clear-demo').addEventListener('click', () => {
+  if (pendingUndo?.item.demo) dismissUndo();
+  save(items.filter(item => !item.demo));
+  render();
+  byId('add').focus({ preventScroll: true });
+  say('Fictional examples cleared.');
+});
+
+byId('next-used').addEventListener('click', () => {
+  const [first] = visibleItems();
+  if (first) consume(first);
+});
+
+window.addEventListener('storage', event => {
+  if (event.key !== storageKey || event.newValue === null) return;
+  try {
+    items = JSON.parse(event.newValue);
+    dismissUndo();
+    render();
+  } catch {
+    storageWarning('Saved items could not be opened.');
+  }
+});
+
+render();
+</script>
+</body>
+</html>
